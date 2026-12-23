@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NoPop Lantern Pairs</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;color:#fff7e6}
+#game{position:fixed;inset:0;background:radial-gradient(ellipse at 50% -10%,#5b2a6e 0,#2b1745 45%,#160d2e 100%)}
+#game:before{content:"✦  ·  ✦     ·   ✦  ·    ✦";position:absolute;top:8px;left:0;right:0;text-align:center;color:#ffe9a8;opacity:.55;letter-spacing:18px;font-size:13px}
+.hud{position:absolute;top:calc(env(safe-area-inset-top,0px)+34px);z-index:5;display:none;gap:7px}
+.hud.on{display:flex}#hudL{left:10px;flex-direction:column;align-items:flex-start}#hudR{right:10px}
+.pill{background:rgba(20,10,40,.48);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;backdrop-filter:blur(3px)}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(20,10,40,.48);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.iconbtn:active{transform:scale(.93)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;text-align:center;overflow-y:auto}
+.screen.on{display:flex}
+h1{font-size:44px;margin:6px 0 2px;text-shadow:0 3px 18px rgba(255,170,60,.55)}
+.sub{opacity:.9;margin:4px 0 14px;font-size:16px;max-width:420px;line-height:1.45}
+.badge{font-size:12px;font-weight:900;letter-spacing:.14em;color:#ffd97a;border:1.5px solid #ffd97a;border-radius:999px;padding:5px 14px}
+.tag{font-size:14px;font-weight:700;color:#ffe9a8;margin-top:16px}
+.btn{display:block;width:min(320px,86vw);margin:7px auto;padding:15px;border:none;border-radius:999px;font-size:19px;font-weight:900;cursor:pointer;color:#4a2400;background:linear-gradient(180deg,#ffd97a,#ff9d45);box-shadow:0 6px 18px rgba(255,150,50,.4)}
+.btn.alt{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);box-shadow:none;font-size:16px;padding:12px}
+.btn:active{transform:scale(.97)}
+.big{font-size:64px;line-height:1;filter:drop-shadow(0 0 22px rgba(255,180,60,.85))}
+#boardWrap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:118px 8px 74px}
+#boardWrap.on{display:flex}
+#board{display:grid;gap:5px}
+.tile{border:none;border-radius:10px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#fffaf0,#ffe8c4);border-bottom:4px solid #d9a05b;box-shadow:0 3px 7px rgba(0,0,0,.4);transition:transform .15s,opacity .3s}
+.tile.free{box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 2px rgba(255,217,122,.0)}
+.tile.blocked{filter:brightness(.72) saturate(.7)}
+.tile.sel{outline:3px solid #ffd23f;transform:translateY(-4px) scale(1.06)}
+.tile.hint{outline:3px solid #6ee7a0;animation:pulse .6s ease 3}
+.tile.gone{opacity:0;pointer-events:none;transform:scale(.6)}
+@keyframes pulse{50%{transform:scale(1.12)}}
+#bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px)+12px);display:none;justify-content:center;gap:10px;z-index:5}
+#bar.on{display:flex}
+.barbtn{padding:11px 20px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:rgba(20,10,40,.55);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.barbtn:active{transform:scale(.95)}
+.lvgrid{display:grid;grid-template-columns:repeat(6,52px);gap:9px;justify-content:center;margin:10px 0}
+.lv{width:52px;height:58px;border-radius:14px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.13);color:#fff;font-weight:900;font-size:17px;cursor:pointer}
+.lv small{display:block;font-size:11px;color:#ffd23f;letter-spacing:1px}
+.lv.locked{opacity:.35;cursor:default}
+h2{margin:14px 0 2px;font-size:20px;color:#ffd97a}
+.stars{font-size:46px;color:#ffd23f;letter-spacing:8px;text-shadow:0 2px 12px rgba(255,190,40,.6)}
+.panel{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:18px 22px;max-width:400px;line-height:1.55;font-size:15px;text-align:left}
+.confetti{position:absolute;top:-10px;font-size:20px;animation:fall 2.6s linear forwards;pointer-events:none;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+</style></head><body><div id="game">
+<div class="hud" id="hudL"><div class="pill" id="hudLevel">Level 1</div><div class="pill" id="hudPairs">🏮 0/12</div></div>
+<div class="hud" id="hudR"><div class="pill" id="hudTime">0:00</div><button class="iconbtn" id="muteBtn" aria-label="Sound">♪</button><button class="iconbtn" id="pauseBtn" aria-label="Pause">❚❚</button></div>
+<div id="boardWrap"><div id="board"></div></div>
+<div id="bar"><button class="barbtn" id="hintBtn">💡 Hint</button><button class="barbtn" id="shuffleBtn">🔀 Shuffle</button><button class="barbtn" id="undoBtn">↩ Undo</button></div>
+
+<div class="screen on" id="menu">
+ <div class="badge">NOPOP · AD-FREE GAMES AND APPS</div><div class="big">🏮</div>
+ <h1>Lantern Pairs</h1><p class="sub">A calm lantern-festival matching game. Pair up free tiles — a tile is free when its left or right side is open — and light up the whole festival.</p>
+ <button class="btn" id="playBtn">▶ Play</button>
+ <button class="btn alt" id="levelsBtn">Levels</button>
+ <button class="btn alt" id="howBtn">How to play</button>
+ <div class="tag">No ads. No popups. Just play.</div>
+</div>
+
+<div class="screen" id="levels"><h1 style="font-size:32px">Levels</h1><div id="lvBox"></div>
+<button class="btn alt" data-back>← Back</button></div>
+
+<div class="screen" id="how"><h1 style="font-size:32px">How to play</h1>
+<div class="panel">🏮 Tap a <b>free</b> tile, then tap its matching twin. A tile is free when the space to its <b>left or right</b> is empty — bright tiles are free, dim tiles are blocked.<br><br>
+💡 Stuck? <b>Hint</b> glows a matching pair. <b>Shuffle</b> re-lights the remaining tiles. <b>Undo</b> brings back your last pair.<br><br>
+⭐ Finish with few hints and a speedy time for three stars. Every board is guaranteed solvable. 18 levels across 3 festivals.</div>
+<button class="btn" data-back>← Back</button></div>
+
+<div class="screen" id="pause"><h1 style="font-size:34px">Paused</h1>
+<button class="btn" id="resumeBtn">▶ Resume</button>
+<button class="btn alt" id="restartBtn">Restart level</button>
+<button class="btn alt" id="quitBtn">Menu</button></div>
+
+<div class="screen" id="done"><div class="big">🎆</div><h1 style="font-size:34px" id="doneTitle">Festival lit!</h1>
+<div class="stars" id="doneStars">★★★</div><p class="sub" id="doneInfo"></p>
+<button class="btn" id="nextBtn">Next level ▶</button>
+<button class="btn alt" id="replayBtn">Replay</button>
+<button class="btn alt" id="doneMenuBtn">Menu</button></div>
+</div>
+<script>
+"use strict";
+const FACES=["🏮","🌙","⭐","🌸","🍊","🎋","🔔","🐟","🦋","🍑","🎐","🪷","🐰","🍇","🌊","🔥","🍋","🎏"];
+const FESTIVALS=[{name:"First Glow",cols:6,rows:4},{name:"River Lights",cols:8,rows:5},{name:"Grand Festival",cols:9,rows:6}];
+const LEVELS=[];FESTIVALS.forEach((f,fi)=>{for(let i=0;i<6;i++)LEVELS.push({fest:fi,cols:f.cols,rows:f.rows,name:f.name});});
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function isFree(tiles,cols,i){if(!tiles[i])return false;const c=i%cols;
+  const left=c===0||!tiles[i-1],right=c===cols-1||!tiles[i+1];return left||right;}
+// Solvable by construction: choose a valid removal order of free pairs, assign faces along it.
+function generateBoard(cols,rows,rng){
+  const n=cols*rows,present=new Array(n).fill(true),faces=new Array(n).fill(null);
+  let pair=0;
+  while(present.some(Boolean)){
+    const free=[];for(let i=0;i<n;i++)if(present[i]&&isFree(present,cols,i))free.push(i);
+    // pick two distinct free tiles (there are always >=2 while tiles remain: each occupied row segment has 2 ends, or 1 if single... handle)
+    let a=free[Math.floor(rng()*free.length)],b;
+    if(free.length===1){b=a;}else{do{b=free[Math.floor(rng()*free.length)];}while(b===a);}
+    const face=FACES[pair%FACES.length];pair++;
+    faces[a]=face;if(b!==a)faces[b]=face;
+    present[a]=false;present[b]=false;
+  }
+  return faces;
+}
+function findHint(tiles,cols){const seen={};
+  for(let i=0;i<tiles.length;i++){if(tiles[i]&&isFree(tiles,cols,i)){
+    if(seen[tiles[i]]!==undefined)return[seen[tiles[i]],i];seen[tiles[i]]=i;}}
+  return null;}
+function starsFor(seconds,pairs,hints,shuffles){
+  const par=pairs*9;let s=1;
+  if(seconds<=par*1.6&&hints<=3)s=2;
+  if(seconds<=par&&hints===0&&shuffles===0)s=3;
+  return s;}
+if(typeof module!=="undefined")module.exports={generateBoard,isFree,findHint,starsFor,LEVELS,FACES};
+
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("lanternpairs_"+k);return v?JSON.parse(v):d;}catch(e){return d;}},
+ set(k,v){try{localStorage.setItem("lanternpairs_"+k,JSON.stringify(v));}catch(e){}}};
+let save=store.get("save",{unlocked:1,stars:{},muted:false});
+let level=0,tiles=[],cols=6,sel=-1,matched=0,pairs=0,seconds=0,timer=null,hints=0,shuffles=0,history=[],playing=false;
+let AC=null;
+function beep(f,d,type){if(save.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+ g.gain.setValueAtTime(.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));
+ o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
+function show(id){["menu","levels","how","pause","done"].forEach(s=>$(s).classList.toggle("on",s===id));
+ const inGame=!id;$("boardWrap").classList.toggle("on",inGame);$("bar").classList.toggle("on",inGame);
+ $("hudL").classList.toggle("on",inGame);$("hudR").classList.toggle("on",inGame);}
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function startLevel(lv){level=lv;const L=LEVELS[lv];cols=L.cols;
+ tiles=generateBoard(L.cols,L.rows,Math.random);pairs=tiles.length/2;matched=0;sel=-1;
+ seconds=0;hints=0;shuffles=0;history=[];playing=true;
+ $("hudLevel").textContent="Lv "+(lv+1)+" · "+L.name;updateHud();render();show(null);
+ clearInterval(timer);timer=setInterval(()=>{if(playing){seconds++;$("hudTime").textContent=fmt(seconds);}},1000);
+ $("hudTime").textContent="0:00";}
+function updateHud(){$("hudPairs").textContent="🏮 "+matched+"/"+pairs;}
+function render(){const b=$("board");b.innerHTML="";
+ const w=Math.min(innerWidth-16,560),h=innerHeight-200;
+ const size=Math.max(34,Math.floor(Math.min(w/cols,h/LEVELS[level].rows))-5);
+ b.style.gridTemplateColumns="repeat("+cols+","+size+"px)";
+ tiles.forEach((f,i)=>{const t=document.createElement("button");t.className="tile";
+  t.style.width=size+"px";t.style.height=Math.round(size*1.18)+"px";t.style.fontSize=Math.round(size*.58)+"px";
+  if(!f){t.classList.add("gone");t.textContent="·";}
+  else{t.textContent=f;t.classList.add(isFree(tiles,cols,i)?"free":"blocked");if(i===sel)t.classList.add("sel");}
+  t.onclick=()=>tap(i);b.appendChild(t);});}
+function tap(i){if(!playing||!tiles[i])return;
+ if(!isFree(tiles,cols,i)){beep(160,.1,"square");buzz(30);return;}
+ if(sel===i){sel=-1;render();return;}
+ if(sel<0){sel=i;beep(660,.07);render();return;}
+ if(tiles[sel]===tiles[i]){history.push([sel,i,tiles[i]]);tiles[sel]=null;tiles[i]=null;sel=-1;matched++;
+   beep(880,.14);setTimeout(()=>beep(1320,.18),90);buzz(25);updateHud();render();
+   if(matched>=pairs)finish();}
+ else{beep(220,.12,"square");buzz(40);sel=i;render();}}
+function finish(){playing=false;clearInterval(timer);
+ const s=starsFor(seconds,pairs,hints,shuffles);
+ save.stars[level]=Math.max(save.stars[level]||0,s);
+ save.unlocked=Math.max(save.unlocked,Math.min(LEVELS.length,level+2));store.set("save",save);
+ $("doneStars").textContent="★★★".slice(0,s)+"☆☆☆".slice(0,3-s);
+ $("doneTitle").textContent=level===LEVELS.length-1?"Grand Festival complete! 🎆":"Festival lit!";
+ $("doneInfo").textContent="Time "+fmt(seconds)+" · Hints "+hints+" · Shuffles "+shuffles;
+ $("nextBtn").style.display=level<LEVELS.length-1?"":"none";
+ show("done");beep(784,.2);setTimeout(()=>beep(988,.2),150);setTimeout(()=>beep(1319,.35),300);
+ for(let i=0;i<36;i++){const c=document.createElement("div");c.className="confetti";
+  c.textContent=["🏮","✨","🌸","⭐"][i%4];c.style.left=Math.random()*100+"vw";
+  c.style.animationDelay=(Math.random()*.8)+"s";$("game").appendChild(c);setTimeout(()=>c.remove(),3800);}}
+function buildLevels(){const box=$("lvBox");box.innerHTML="";
+ FESTIVALS.forEach((f,fi)=>{const h=document.createElement("h2");h.textContent="🏮 "+f.name;box.appendChild(h);
+  const g=document.createElement("div");g.className="lvgrid";
+  for(let i=0;i<6;i++){const lv=fi*6+i,b=document.createElement("button");b.className="lv";
+   const locked=lv+1>save.unlocked;if(locked)b.classList.add("locked");
+   b.innerHTML=locked?"🔒":(lv+1)+"<small>"+"★".repeat(save.stars[lv]||0)+"</small>";
+   b.onclick=()=>{if(!locked)startLevel(lv);};g.appendChild(b);}
+  box.appendChild(g);});}
+$("playBtn").onclick=()=>startLevel(Math.min(save.unlocked,LEVELS.length)-1);
+$("levelsBtn").onclick=()=>{buildLevels();show("levels");};
+$("howBtn").onclick=()=>show("how");
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("menu"));
+$("pauseBtn").onclick=()=>{playing=false;show("pause");};
+$("resumeBtn").onclick=()=>{playing=true;show(null);};
+$("restartBtn").onclick=()=>startLevel(level);
+$("quitBtn").onclick=()=>{clearInterval(timer);show("menu");};
+$("nextBtn").onclick=()=>startLevel(level+1);
+$("replayBtn").onclick=()=>startLevel(level);
+$("doneMenuBtn").onclick=()=>show("menu");
+$("muteBtn").textContent=save.muted?"✕":"♪";
+$("muteBtn").onclick=()=>{save.muted=!save.muted;store.set("save",save);$("muteBtn").textContent=save.muted?"✕":"♪";};
+$("hintBtn").onclick=()=>{if(!playing)return;const h=findHint(tiles,cols);
+ if(!h){beep(180,.15,"square");return;}hints++;beep(1046,.12);render();
+ const els=$("board").children;h.forEach(i=>els[i].classList.add("hint"));};
+$("shuffleBtn").onclick=()=>{if(!playing)return;shuffles++;sel=-1;
+ const idx=tiles.map((f,i)=>f?i:-1).filter(i=>i>=0);
+ // reassign faces to remaining positions with the same solvable construction
+ const present=tiles.map(f=>!!f),faces=new Array(tiles.length).fill(null);let pair=0;
+ const sim=present.slice();
+ while(sim.some(Boolean)){const free=[];for(let i=0;i<sim.length;i++)if(sim[i]&&isFree(sim,cols,i))free.push(i);
+  let a=free[Math.floor(Math.random()*free.length)],b=a;
+  if(free.length>1){do{b=free[Math.floor(Math.random()*free.length)];}while(b===a);}
+  const face=FACES[pair++%FACES.length];faces[a]=face;faces[b]=face;sim[a]=false;sim[b]=false;}
+ tiles=faces;beep(523,.12);render();};
+$("undoBtn").onclick=()=>{if(!playing||!history.length)return;
+ const[a,b,f]=history.pop();tiles[a]=f;tiles[b]=f;matched--;sel=-1;updateHud();beep(440,.1);render();};
+addEventListener("resize",()=>{if(playing)render();});
+}
+</script></body></html>
